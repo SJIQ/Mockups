@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Segment Profiling - IQVIA Shopper Intelligence</title>
+  <script>document.documentElement.setAttribute('data-theme', (localStorage.getItem('shopper-intel-theme') || 'iqvia'));</script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="nav-sidebar-placeholder"></div>
+  <div id="nav-header-placeholder"></div>
+  <main class="app-main">
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-gray-900">Segment Profiling</h1>
+      <p class="text-gray-600 mt-1">Define and compare shopper segments by demographics and behaviour. Target the right shoppers with the right propositions.</p>
+    </div>
+
+    <div class="insight-card">
+      <h4>Key insights</h4>
+      <p id="narrative-text">Loading...</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="card">
+        <h2 class="card-title">Segment Comparison (Indexed)</h2>
+        <div id="chart-radar" style="min-height: 320px;"></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Segment Size & Value Contribution</h2>
+        <div id="chart-stacked" style="min-height: 320px;"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="card">
+        <h2 class="card-title">Segment Spend Index by Category</h2>
+        <div id="chart-segment-spend" style="min-height: 240px;"></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Top Geography by Segment</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="text-left py-2 px-3 font-semibold text-gray-700">Segment</th>
+                <th class="text-left py-2 px-3 font-semibold text-gray-700">Top Geography</th>
+                <th class="text-right py-2 px-3 font-semibold text-gray-700">Share %</th>
+              </tr>
+            </thead>
+            <tbody id="segment-geography-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="card-title">Segment Profile Details</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-gray-200">
+              <th class="text-left py-3 px-4 font-semibold text-gray-700">Segment</th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-700">Avg Spend ($)</th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-700">Top Category</th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-700">Age</th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-700">Region</th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-700">Top Geography</th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-700">Trips/quarter</th>
+            </tr>
+          </thead>
+          <tbody id="profile-table-body">
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/chart-fallback.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    function renderSegmentProfiling() {
+      var filters = typeof getFilters === 'function' ? getFilters() : {};
+      var d = typeof getFilteredData === 'function' ? getFilteredData('segmentProfiling', filters) : (typeof MOCK_DATA !== 'undefined' ? MOCK_DATA.segmentProfiling : null);
+      if (!d) return;
+      var el = document.getElementById('narrative-text');
+      if (el) el.textContent = d.narrative;
+      var tbody = document.getElementById('profile-table-body');
+      if (tbody && d.profileTable) {
+        tbody.innerHTML = d.profileTable.map(function (r) {
+          return '<tr class="border-b border-gray-100 hover:bg-gray-50"><td class="py-3 px-4">' + r.segment + '</td><td class="py-3 px-4">' + r.avgSpend + '</td><td class="py-3 px-4">' + r.topCategory + '</td><td class="py-3 px-4">' + r.age + '</td><td class="py-3 px-4">' + r.region + '</td><td class="py-3 px-4">' + (r.topGeography || '-') + '</td><td class="py-3 px-4">' + (r.tripsPerQuarter || '-') + '</td></tr>';
+        }).join('');
+      }
+      renderChartFallback.bar('chart-radar', {
+        labels: d.radar.map(function (s) { return s.segment; }),
+        values: d.radar.map(function (s) { return s.spend; })
+      }, { horizontal: true, colors: ['#00857C'], subtitle: 'Segment spend index by segment.' });
+
+      renderChartFallback.groupedBar('chart-stacked', {
+        labels: d.stackedBar.map(function (s) { return s.segment; }),
+        series: [
+          { name: 'Size %', values: d.stackedBar.map(function (s) { return s.size; }) },
+          { name: 'Value %', values: d.stackedBar.map(function (s) { return s.value; }) }
+        ]
+      }, { colors: ['#00857C', '#E87722'], subtitle: 'Segment size vs value contribution (two series).' });
+      if (typeof renderChartFallback !== 'undefined' && renderChartFallback.bar && d.radar) {
+        renderChartFallback.bar('chart-segment-spend', {
+          labels: d.radar.map(function (s) { return s.segment; }),
+          values: d.radar.map(function (s) { return s.spend; })
+        }, { horizontal: true, colors: ['#00857C'], subtitle: 'Relative spend by segment across categories.' });
+      }
+      var sgt = document.getElementById('segment-geography-table');
+      if (sgt && d.profileTable) {
+        var shareByGeography = { 'NSW': 34, 'VIC': 31, 'QLD': 22, 'WA': 9, 'SA': 7, 'Metro': 62, 'Regional': 38, 'NSW Metro': 22, 'NSW Regional': 12, 'VIC Metro': 24, 'VIC Regional': 7, 'QLD Metro': 13, 'QLD Regional': 9 };
+        sgt.innerHTML = d.profileTable.map(function (r) {
+          var geo = r.topGeography || 'NSW';
+          var share = shareByGeography[geo] || shareByGeography[geo.split(' ')[0]] || 20;
+          return '<tr class="border-b border-gray-100 hover:bg-gray-50"><td class="py-2 px-3">' + r.segment + '</td><td class="py-2 px-3">' + geo + '</td><td class="py-2 px-3 text-right">' + share + '%</td></tr>';
+        }).join('');
+      }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof initNav === 'function') initNav('segment-profiling');
+      if (typeof MOCK_DATA === 'undefined') return;
+      renderSegmentProfiling();
+      window.addEventListener('filtersChanged', renderSegmentProfiling);
+    });
+  </script>
+</body>
+</html>

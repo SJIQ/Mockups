@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gains & Loss - IQVIA Shopper Intelligence</title>
+  <script>document.documentElement.setAttribute('data-theme', (localStorage.getItem('shopper-intel-theme') || 'iqvia'));</script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="nav-sidebar-placeholder"></div>
+  <div id="nav-header-placeholder"></div>
+  <main class="app-main">
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-gray-900">Gains & Loss</h1>
+      <p class="text-gray-600 mt-1">Decompose volume growth into gains (new shoppers, brand switching in) and losses (churn, switching out). See exactly where share is moving.</p>
+    </div>
+
+    <div class="insight-card">
+      <h4>Key insights</h4>
+      <p id="narrative-text">Loading...</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+      <div class="card kpi-card">
+        <span class="kpi-label">Total Gain</span>
+        <span class="kpi-value positive" id="kpi-gain">58,900</span>
+        <span class="kpi-benchmark positive" id="kpi-gain-bench">+12% vs PY</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Total Loss</span>
+        <span class="kpi-value negative" id="kpi-loss">36,300</span>
+        <span class="kpi-benchmark negative" id="kpi-loss-bench">-5% vs PY</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Net Change</span>
+        <span class="kpi-value positive" id="kpi-net">+22,600</span>
+        <span class="kpi-benchmark positive" id="kpi-net-bench">+18% vs PY</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Switching Rate</span>
+        <span class="kpi-value" id="kpi-switching">12.4%</span>
+        <span class="kpi-benchmark neutral" id="kpi-switching-bench">+0.4% vs PY</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="card">
+        <h2 class="card-title">Net Gains & Losses by Brand</h2>
+        <div id="chart-waterfall" style="height: 320px;"></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Switching Flows (Shoppers)</h2>
+        <div id="chart-switching" style="height: 320px;"></div>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="card">
+        <h2 class="card-title">Gains & Loss by Cohort</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="text-left py-2 px-3 font-semibold text-gray-700">Cohort</th>
+                <th class="text-right py-2 px-3 font-semibold text-gray-700">Net Change</th>
+                <th class="text-right py-2 px-3 font-semibold text-gray-700">Switching Rate %</th>
+              </tr>
+            </thead>
+            <tbody id="gains-cohort-table"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Top Switching Pairs (Volume)</h2>
+        <div id="chart-top-switches" style="min-height: 240px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/chart-fallback.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    function renderGainsLoss() {
+      var filters = typeof getFilters === 'function' ? getFilters() : {};
+      var d = typeof getFilteredData === 'function' ? getFilteredData('gainsLoss', filters) : (typeof MOCK_DATA !== 'undefined' ? MOCK_DATA.gainsLoss : null);
+      if (!d) return;
+      document.getElementById('kpi-gain').textContent = d.kpis.totalGain.toLocaleString();
+      document.getElementById('kpi-loss').textContent = d.kpis.totalLoss.toLocaleString();
+      document.getElementById('kpi-net').textContent = (d.kpis.netChange >= 0 ? '+' : '') + d.kpis.netChange.toLocaleString();
+      document.getElementById('kpi-net').className = 'kpi-value ' + (d.kpis.netChange >= 0 ? 'positive' : 'negative');
+      document.getElementById('kpi-switching').textContent = d.kpis.switchingRate + '%';
+      var el = document.getElementById('narrative-text');
+      if (el) el.textContent = d.narrative;
+      var waterfallColors = d.waterfall.map(function (v) {
+        if (v.x === 'Opening' || v.x === 'Closing') return '#94A3B8';
+        if (v.y < 0) return '#DC2626';
+        return '#43B02A';
+      });
+      if (typeof renderChartFallback !== 'undefined' && renderChartFallback.bar) {
+        renderChartFallback.bar('chart-waterfall', {
+          labels: d.waterfall.map(function (w) { return w.x; }),
+          values: d.waterfall.map(function (v) { return v.y; })
+        }, { horizontal: false, colors: waterfallColors, subtitle: 'Net gains and losses by brand showing opening, closing, and changes.' });
+        renderChartFallback.bar('chart-switching', {
+          labels: d.switchingFlows.map(function (f) { return f.from + ' \u2192 ' + f.to; }),
+          values: d.switchingFlows.map(function (f) { return f.value; })
+        }, { horizontal: true, colors: ['#00857C'], subtitle: 'Volume of shoppers switching between brand pairs.' });
+        var topFlows = d.switchingFlows.slice(0, 5);
+        renderChartFallback.bar('chart-top-switches', {
+          labels: topFlows.map(function (f) { return f.from + ' \u2192 ' + f.to; }),
+          values: topFlows.map(function (f) { return f.value; })
+        }, { horizontal: true, colors: ['#00857C'], subtitle: 'Top brand-to-brand switching flows by volume.' });
+      }
+      var gct = document.getElementById('gains-cohort-table');
+      if (gct && d.byCohort) {
+        gct.innerHTML = d.byCohort.map(function (r) {
+          return '<tr class="border-b border-gray-100 hover:bg-gray-50"><td class="py-2 px-3">' + r.cohort + '</td><td class="py-2 px-3 text-right ' + (r.netChange >= 0 ? 'text-green-600' : 'text-red-600') + '">' + (r.netChange >= 0 ? '+' : '') + r.netChange.toLocaleString() + '</td><td class="py-2 px-3 text-right">' + r.switchingRate + '%</td></tr>';
+        }).join('');
+      }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof initNav === 'function') initNav('gains-loss');
+      if (typeof MOCK_DATA === 'undefined') {
+        document.getElementById('chart-waterfall').innerHTML = '<p class="p-4 text-amber-700">Could not load data. Open via http://localhost:8080 (run serve.bat)</p>';
+        document.getElementById('chart-switching').innerHTML = '<p class="p-4 text-amber-700">Could not load data. Open via http://localhost:8080 (run serve.bat)</p>';
+        return;
+      }
+      renderGainsLoss();
+      window.addEventListener('filtersChanged', renderGainsLoss);
+    });
+  </script>
+</body>
+</html>

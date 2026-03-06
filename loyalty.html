@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loyalty - IQVIA Shopper Intelligence</title>
+  <script>document.documentElement.setAttribute('data-theme', (localStorage.getItem('shopper-intel-theme') || 'iqvia'));</script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="nav-sidebar-placeholder"></div>
+  <div id="nav-header-placeholder"></div>
+  <main class="app-main">
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-gray-900">Loyalty</h1>
+      <p class="text-gray-600 mt-1">Track retention, churn, and loyalty tier migration. Grow value through deeper shopper relationships over time.</p>
+    </div>
+
+    <div class="insight-card">
+      <h4>Key insights</h4>
+      <p id="narrative-text">Loading...</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+      <div class="card kpi-card">
+        <span class="kpi-label">Retention Rate</span>
+        <span class="kpi-value" id="kpi-retention">72%</span>
+        <span class="kpi-benchmark positive">+2.1% vs PY</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Churn Rate</span>
+        <span class="kpi-value negative" id="kpi-churn">8.2%</span>
+        <span class="kpi-benchmark negative">+0.8% vs PY</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Avg Purchase Frequency</span>
+        <span class="kpi-value" id="kpi-freq">4.2</span>
+        <span class="kpi-benchmark positive">+0.3 vs PY</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Share of Wallet</span>
+        <span class="kpi-value" id="kpi-sow">34%</span>
+        <span class="kpi-benchmark positive">+1.2% vs PY</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="card">
+        <h2 class="card-title">Cohort Retention Matrix (%)</h2>
+        <div id="chart-heatmap" style="min-height: 320px;"></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Loyalty Tier Migration Over Time</h2>
+        <div id="chart-line" style="min-height: 320px;"></div>
+      </div>
+    </div>
+    <div class="card mb-6">
+      <h2 class="card-title">Retention & Churn by Cohort</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-gray-200">
+              <th class="text-left py-2 px-3 font-semibold text-gray-700">Cohort</th>
+              <th class="text-right py-2 px-3 font-semibold text-gray-700">Retention %</th>
+              <th class="text-right py-2 px-3 font-semibold text-gray-700">Churn %</th>
+            </tr>
+          </thead>
+          <tbody id="loyalty-cohort-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/chart-fallback.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    function renderLoyalty() {
+      var filters = typeof getFilters === 'function' ? getFilters() : {};
+      var d = typeof getFilteredData === 'function' ? getFilteredData('loyalty', filters) : (typeof MOCK_DATA !== 'undefined' ? MOCK_DATA.loyalty : null);
+      if (!d) return;
+      document.getElementById('kpi-retention').textContent = d.kpis.retentionRate + '%';
+      document.getElementById('kpi-churn').textContent = d.kpis.churnRate + '%';
+      document.getElementById('kpi-freq').textContent = d.kpis.avgFrequency;
+      document.getElementById('kpi-sow').textContent = d.kpis.sow + '%';
+      var el = document.getElementById('narrative-text');
+      if (el) el.textContent = d.narrative;
+      renderChartFallback.heatmap('chart-heatmap', { data: d.cohortMatrix, rowKey: 'y', colKey: 'x', valKey: 'z' }, {
+        ranges: [{ from: 20, to: 50, color: '#FEE2E2' }, { from: 51, to: 70, color: '#FEF3C7' }, { from: 71, to: 100, color: '#D1FAE5' }],
+        subtitle: 'Retention rate by cohort and period.'
+      });
+      renderChartFallback.line('chart-line', {
+        labels: d.loyaltyMigration.map(function (m) { return m.x; }),
+        series: [
+          { name: 'Loyal', values: d.loyaltyMigration.map(function (m) { return m.loyal; }) },
+          { name: 'Repeat', values: d.loyaltyMigration.map(function (m) { return m.repeat; }) },
+          { name: 'Trial', values: d.loyaltyMigration.map(function (m) { return m.trial; }) },
+          { name: 'Lapsed', values: d.loyaltyMigration.map(function (m) { return m.lapsed; }) }
+        ]
+      }, { colors: ['#00857C', '#003B5C', '#43B02A', '#E87722'], subtitle: 'Loyalty tier migration over time (4 series).' });
+      var lct = document.getElementById('loyalty-cohort-table');
+      if (lct && d.byCohort) {
+        lct.innerHTML = d.byCohort.map(function (r) {
+          return '<tr class="border-b border-gray-100 hover:bg-gray-50"><td class="py-2 px-3">' + r.cohort + '</td><td class="py-2 px-3 text-right">' + r.retention + '%</td><td class="py-2 px-3 text-right text-red-600">' + r.churn + '%</td></tr>';
+        }).join('');
+      }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof initNav === 'function') initNav('loyalty');
+      if (typeof MOCK_DATA === 'undefined') return;
+      renderLoyalty();
+      window.addEventListener('filtersChanged', renderLoyalty);
+    });
+  </script>
+</body>
+</html>

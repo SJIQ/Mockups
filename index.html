@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chemist Warehouse - IQVIA Shopper Intelligence</title>
+  <script>document.documentElement.setAttribute('data-theme', (localStorage.getItem('shopper-intel-theme') || 'iqvia'));</script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="nav-sidebar-placeholder">
+    <aside class="app-sidebar" id="app-sidebar" role="navigation" aria-label="Main navigation">
+      <div class="sidebar-brand"><div class="sidebar-logo" aria-hidden="true"><svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><rect width="40" height="40" rx="6" fill="#00857C"/><text x="20" y="26" font-family="Arial,sans-serif" font-size="12" font-weight="bold" fill="white" text-anchor="middle">IQ</text></svg></div><div class="sidebar-product"><span class="brand-name">IQVIA</span><span class="si-label">Shopper Intelligence</span></div></div>
+      <nav class="sidebar-nav">
+        <div class="nav-section"><span class="nav-section-label">Overview</span><div class="nav-items"><a href="index.html" class="nav-item active"><span class="nav-label">Dashboard</span></a></div></div>
+        <div class="nav-section"><span class="nav-section-label">Shopper Intelligence</span><div class="nav-items"><a href="gains-loss.html" class="nav-item"><span class="nav-label">Gains &amp; Loss</span></a><a href="cross-shop.html" class="nav-item"><span class="nav-label">Customer Cross Shop</span></a><a href="segment-profiling.html" class="nav-item"><span class="nav-label">Segment Profiling</span></a><a href="trial-repeat.html" class="nav-item"><span class="nav-label">Trial &amp; Repeat</span></a><a href="repertoire.html" class="nav-item"><span class="nav-label">Repertoire</span></a><a href="loyalty.html" class="nav-item"><span class="nav-label">Loyalty</span></a><a href="substitutability.html" class="nav-item"><span class="nav-label">Product Substitutability</span></a></div></div>
+      </nav>
+      <div class="sidebar-footer"><div class="sidebar-insight"><div class="insight-icon" aria-hidden="true"></div><span class="insight-text">7M+ Australian shoppers</span></div><div class="sidebar-user"><div class="user-avatar" aria-hidden="true"></div><span class="user-name">Analyst</span></div></div>
+    </aside>
+  </div>
+  <div id="nav-header-placeholder">
+    <header class="app-header" id="app-header">
+      <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
+      <div class="header-brand" aria-hidden="true"><span class="theme-logo">IQ</span><span class="header-brand-text">IQVIA</span></div>
+      <div class="app-filters"><select id="filter-time" aria-label="Time period"><option value="12w">Last 12 weeks</option></select><select id="filter-category" aria-label="Category"><option>All Categories</option></select><select id="filter-geography-area" aria-label="Metro/Regional"><option value="">All</option><option value="metro">Metro</option><option value="regional">Regional</option></select><select id="filter-geography-state" aria-label="State"><option value="">All Australia</option><option value="NSW">NSW</option><option value="VIC">VIC</option><option value="QLD">QLD</option><option value="WA">WA</option><option value="SA">SA</option></select></div>
+    </header>
+  </div>
+  <main class="app-main">
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-gray-900">Chemist Warehouse Shopper Intelligence</h1>
+      <p class="text-gray-600 mt-1">Longitudinal shopper behaviour from 7M+ Chemist Warehouse panel shoppers</p>
+    </div>
+
+    <div class="insight-card" id="narrative-dashboard">
+      <h4>Key narrative for leadership</h4>
+      <p id="narrative-text">Loading...</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 mb-8">
+      <div class="card kpi-card">
+        <span class="kpi-label">Active Shoppers</span>
+        <span class="kpi-value" id="kpi-shoppers">7.12M</span>
+        <span class="kpi-benchmark" id="kpi-shoppers-bench"></span>
+        <div id="spark-shoppers" class="h-8 -mb-1 mt-1"></div>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Avg Basket Value</span>
+        <span class="kpi-value" id="kpi-basket">$42.50</span>
+        <span class="kpi-benchmark" id="kpi-basket-bench"></span>
+        <div id="spark-basket" class="h-8 -mb-1 mt-1"></div>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Category Penetration</span>
+        <span class="kpi-value" id="kpi-penetration">68%</span>
+        <span class="kpi-benchmark" id="kpi-penetration-bench"></span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Repeat Rate</span>
+        <span class="kpi-value" id="kpi-repeat">28.5%</span>
+        <span class="kpi-benchmark" id="kpi-repeat-bench"></span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Switching Rate</span>
+        <span class="kpi-value" id="kpi-switching">12.4%</span>
+        <span class="kpi-benchmark" id="kpi-switching-bench"></span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Cross-Shop Index</span>
+        <span class="kpi-value" id="kpi-crossshop">2.4 stores</span>
+        <span class="kpi-benchmark" id="kpi-crossshop-bench"></span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="card">
+        <h2 class="card-title mb-4">Cohort Comparison</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="text-left py-2 px-3 font-semibold text-gray-700">Cohort</th>
+                <th class="text-right py-2 px-3 font-semibold text-gray-700">Shoppers (M)</th>
+                <th class="text-right py-2 px-3 font-semibold text-gray-700">Avg Basket ($)</th>
+                <th class="text-right py-2 px-3 font-semibold text-gray-700">Penetration %</th>
+              </tr>
+            </thead>
+            <tbody id="cohort-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="card-title mb-4">Performance by State</h2>
+        <div id="chart-geography" style="min-height: 220px;"></div>
+      </div>
+    </div>
+    <div class="card mb-6">
+      <h2 class="card-title mb-4">Category Penetration by Geography</h2>
+      <p class="chart-subtitle mb-3">Metro/Regional stacked by state for cross-section benchmarking.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm" id="category-geography-table">
+          <thead>
+            <tr class="border-b border-gray-200">
+              <th rowspan="2" class="text-left py-2 px-3 font-semibold text-gray-700 align-bottom">Category</th>
+              <th rowspan="2" class="text-right py-2 px-3 font-semibold text-gray-700 align-bottom">All</th>
+              <th rowspan="2" class="text-right py-2 px-3 font-semibold text-gray-700 align-bottom">Metro</th>
+              <th rowspan="2" class="text-right py-2 px-3 font-semibold text-gray-700 align-bottom">Regional</th>
+              <th colspan="2" class="text-center py-2 px-3 font-semibold text-gray-700 border-l border-gray-200">NSW</th>
+              <th colspan="2" class="text-center py-2 px-3 font-semibold text-gray-700 border-l border-gray-200">VIC</th>
+              <th colspan="2" class="text-center py-2 px-3 font-semibold text-gray-700 border-l border-gray-200">QLD</th>
+              <th colspan="2" class="text-center py-2 px-3 font-semibold text-gray-700 border-l border-gray-200">WA</th>
+              <th colspan="2" class="text-center py-2 px-3 font-semibold text-gray-700 border-l border-gray-200">SA</th>
+            </tr>
+            <tr class="border-b border-gray-200">
+              <th class="text-right py-1 px-2 font-medium text-gray-600 text-xs border-l border-gray-100">Metro</th>
+              <th class="text-right py-1 px-2 font-medium text-gray-600 text-xs">Reg.</th>
+              <th class="text-right py-1 px-2 font-medium text-gray-600 text-xs border-l border-gray-100">Metro</th>
+              <th class="text-right py-1 px-2 font-medium text-gray-600 text-xs">Reg.</th>
+              <th class="text-right py-1 px-2 font-medium text-gray-600 text-xs border-l border-gray-100">Metro</th>
+              <th class="text-right py-1 px-2 font-medium text-gray-600 text-xs">Reg.</th>
+              <th class="text-right py-1 px-2 font-medium text-gray-600 text-xs border-l border-gray-100">Metro</th>
+              <th class="text-right py-1 px-2 font-medium text-gray-600 text-xs">Reg.</th>
+              <th class="text-right py-1 px-2 font-medium text-gray-600 text-xs border-l border-gray-100">Metro</th>
+              <th class="text-right py-1 px-2 font-medium text-gray-600 text-xs">Reg.</th>
+            </tr>
+          </thead>
+          <tbody id="category-geography-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <h2 class="text-lg font-semibold text-gray-800 mb-4">Analytics Modules</h2>
+    <p class="text-sm text-gray-600 mb-4">Use filters to compare behaviour across cohorts, categories, and geography. Metro/Regional and State can be used in isolation or combined for cross-section (e.g. NSW Metro). Drill into modules for deeper Chemist Warehouse shopper analytics.</p>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      <a href="gains-loss.html" class="card module-card block no-underline text-gray-800 hover:border-teal-500/50">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="text-teal-600">↑↓</span>
+          <h3 class="font-semibold">Gains & Loss</h3>
+        </div>
+        <p class="text-sm text-gray-600">Identify where growth is coming from and where shoppers are switching.</p>
+      </a>
+      <a href="cross-shop.html" class="card module-card block no-underline text-gray-800 hover:border-teal-500/50">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="text-teal-600">🛒</span>
+          <h3 class="font-semibold">Customer Cross Shop</h3>
+        </div>
+        <p class="text-sm text-gray-600">Unlock recruitment and portfolio expansion opportunities.</p>
+      </a>
+      <a href="segment-profiling.html" class="card module-card block no-underline text-gray-800 hover:border-teal-500/50">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="text-teal-600">👥</span>
+          <h3 class="font-semibold">Segment Profiling</h3>
+        </div>
+        <p class="text-sm text-gray-600">Target the right shoppers with the right propositions.</p>
+      </a>
+      <a href="trial-repeat.html" class="card module-card block no-underline text-gray-800 hover:border-teal-500/50">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="text-teal-600">🔄</span>
+          <h3 class="font-semibold">Trial & Repeat</h3>
+        </div>
+        <p class="text-sm text-gray-600">Measure lasting behaviour change from new products and promotions.</p>
+      </a>
+      <a href="repertoire.html" class="card module-card block no-underline text-gray-800 hover:border-teal-500/50">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="text-teal-600">📊</span>
+          <h3 class="font-semibold">Repertoire</h3>
+        </div>
+        <p class="text-sm text-gray-600">Understand your brand's true role in the shopper's basket.</p>
+      </a>
+      <a href="loyalty.html" class="card module-card block no-underline text-gray-800 hover:border-teal-500/50">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="text-teal-600">❤️</span>
+          <h3 class="font-semibold">Loyalty</h3>
+        </div>
+        <p class="text-sm text-gray-600">Grow value through deeper shopper relationships.</p>
+      </a>
+      <a href="substitutability.html" class="card module-card block no-underline text-gray-800 hover:border-teal-500/50">
+        <div class="flex items-center gap-3 mb-2">
+          <span class="text-teal-600">↔</span>
+          <h3 class="font-semibold">Product Substitutability</h3>
+        </div>
+        <p class="text-sm text-gray-600">Make confident range and delisting decisions.</p>
+      </a>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/chart-fallback.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    function renderDashboard() {
+      var filters = typeof getFilters === 'function' ? getFilters() : {};
+      var d = typeof getFilteredData === 'function' ? getFilteredData('dashboard', filters) : (typeof MOCK_DATA !== 'undefined' ? MOCK_DATA.dashboard : null);
+      if (!d) return;
+      document.getElementById('kpi-shoppers').textContent = (d.totalShoppers / 1000000).toFixed(2) + 'M';
+      document.getElementById('kpi-basket').textContent = '$' + d.avgBasketValue.toFixed(2);
+      document.getElementById('kpi-penetration').textContent = d.categoryPenetration + '%';
+      document.getElementById('kpi-repeat').textContent = d.repeatRate + '%';
+      document.getElementById('kpi-switching').textContent = d.switchingRate + '%';
+      document.getElementById('kpi-crossshop').textContent = (d.crossShopIndex || 2.4).toFixed(1) + ' stores';
+      var b = d.benchmarks || {};
+      function setBench(id, bench) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (!bench || bench.vsPY == null) { el.textContent = ''; el.className = 'kpi-benchmark'; return; }
+        var val = bench.vsPY;
+        var isPct = id.indexOf('crossshop') < 0;
+        var fmt = isPct ? (val >= 0 ? '+' : '') + val.toFixed(1) + '%' : (val >= 0 ? '+' : '') + val.toFixed(1);
+        el.textContent = fmt + ' ' + (bench.label || 'vs PY');
+        el.className = 'kpi-benchmark ' + (val > 0 ? 'positive' : val < 0 ? 'negative' : 'neutral');
+      }
+      setBench('kpi-shoppers-bench', b.shoppers);
+      setBench('kpi-basket-bench', b.basket);
+      setBench('kpi-penetration-bench', b.penetration);
+      setBench('kpi-repeat-bench', b.repeatRate);
+      setBench('kpi-switching-bench', b.switching);
+      setBench('kpi-crossshop-bench', b.crossShopIndex);
+      if (typeof renderChartFallback !== 'undefined' && renderChartFallback.sparkline) {
+        renderChartFallback.sparkline('spark-shoppers', d.shopperTrend, { color: '#00857C' });
+        renderChartFallback.sparkline('spark-basket', d.basketTrend, { color: '#E87722' });
+      }
+      var el = document.getElementById('narrative-text');
+      if (el) el.textContent = d.narrative;
+      var tbody = document.getElementById('cohort-table-body');
+      if (tbody && d.cohortComparison) {
+        tbody.innerHTML = d.cohortComparison.map(function (r) {
+          return '<tr class="border-b border-gray-100 hover:bg-gray-50"><td class="py-2 px-3">' + r.cohort + '</td><td class="py-2 px-3 text-right">' + r.shoppers + '</td><td class="py-2 px-3 text-right">' + r.basket + '</td><td class="py-2 px-3 text-right">' + r.penetration + '%</td></tr>';
+        }).join('');
+      }
+      if (typeof renderChartFallback !== 'undefined' && renderChartFallback.stackedBar && d.geographyPerformance) {
+        var byState = {};
+        d.geographyPerformance.forEach(function (g) {
+          if (!byState[g.state]) byState[g.state] = { metro: 0, regional: 0 };
+          byState[g.state][g.areaType] = g.shoppers;
+        });
+        var states = ['NSW', 'VIC', 'QLD', 'WA', 'SA'].filter(function (s) { return byState[s]; });
+        renderChartFallback.stackedBar('chart-geography', {
+          labels: states,
+          series: [
+            { name: 'Metro', values: states.map(function (s) { return byState[s].metro; }) },
+            { name: 'Regional', values: states.map(function (s) { return byState[s].regional; }) }
+          ]
+        }, { colors: ['#00857C', '#003B5C'], subtitle: 'Chemist Warehouse shopper count by state. Metro and Regional stacked within each state.' });
+      }
+      var cgBody = document.getElementById('category-geography-body');
+      if (cgBody && d.categoryByGeography) {
+        var crossCols = ['NSW_Metro', 'NSW_Regional', 'VIC_Metro', 'VIC_Regional', 'QLD_Metro', 'QLD_Regional', 'WA_Metro', 'WA_Regional', 'SA_Metro', 'SA_Regional'];
+        cgBody.innerHTML = d.categoryByGeography.map(function (r) {
+          var cells = '<td class="py-2 px-3">' + r.category + '</td><td class="py-2 px-3 text-right">' + r.all + '%</td><td class="py-2 px-3 text-right">' + r.metro + '%</td><td class="py-2 px-3 text-right">' + r.regional + '%</td>';
+          crossCols.forEach(function (k) { cells += '<td class="py-2 px-3 text-right">' + (r[k] != null ? r[k] + '%' : '-') + '</td>'; });
+          return '<tr class="border-b border-gray-100 hover:bg-gray-50">' + cells + '</tr>';
+        }).join('');
+      }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof initNav === 'function') initNav('dashboard');
+      if (typeof MOCK_DATA === 'undefined') return;
+      renderDashboard();
+      window.addEventListener('filtersChanged', renderDashboard);
+    });
+  </script>
+</body>
+</html>

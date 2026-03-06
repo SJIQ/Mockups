@@ -1,0 +1,600 @@
+/* IQVIA Shopper Intelligence - Brand Tokens & Custom Styles */
+
+:root {
+  /* Chemist Warehouse Brand Colors */
+  --cw-red: #E30019;
+  --cw-yellow: #FFEE00;
+  --cw-white: #FFFFFF;
+
+  /* IQVIA Brand Colors */
+  --iqvia-primary-dark: #003B5C;
+  --iqvia-primary-teal: #00857C;
+  --iqvia-secondary-green: #43B02A;
+  --iqvia-accent-orange: #E87722;
+  --iqvia-white: #FFFFFF;
+  
+  /* Neutrals */
+  --iqvia-grey-50: #F8FAFC;
+  --iqvia-grey-100: #F1F5F9;
+  --iqvia-grey-200: #E2E8F0;
+  --iqvia-grey-300: #CBD5E1;
+  --iqvia-grey-400: #94A3B8;
+  --iqvia-grey-500: #64748B;
+  --iqvia-grey-600: #475569;
+  --iqvia-grey-700: #334155;
+  --iqvia-grey-800: #1E293B;
+  --iqvia-grey-900: #0F172A;
+  
+  /* Semantic */
+  --iqvia-positive: #43B02A;
+  --iqvia-negative: #DC2626;
+  --iqvia-neutral: #64748B;
+  
+  /* Layout */
+  --sidebar-width: 260px;
+  --header-height: 56px;
+}
+
+/* Theme: IQVIA (default) */
+[data-theme="iqvia"] {
+  --theme-sidebar-bg: #003B5C;
+  --theme-sidebar-accent: #00857C;
+  --theme-nav-active-bg: rgba(0, 133, 124, 0.35);
+  --theme-nav-active-border: #00857C;
+  --theme-insight-icon: rgba(0, 133, 124, 0.4);
+}
+
+/* Theme: Chemist Warehouse */
+[data-theme="chemistwarehouse"] {
+  --theme-sidebar-bg: #8B0000;
+  --theme-sidebar-accent: #FFEE00;
+  --theme-nav-active-bg: rgba(255, 238, 0, 0.2);
+  --theme-nav-active-border: #FFEE00;
+  --theme-insight-icon: rgba(255, 238, 0, 0.3);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--iqvia-grey-100);
+  color: var(--iqvia-grey-800);
+  margin: 0;
+  min-height: 100vh;
+}
+
+/* Sidebar */
+.app-sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: var(--sidebar-width);
+  height: 100vh;
+  background: var(--theme-sidebar-bg, var(--iqvia-primary-dark));
+  color: var(--iqvia-white);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: transform 0.2s ease, width 0.2s ease;
+}
+
+.app-sidebar.collapsed {
+  transform: translateX(-100%);
+}
+
+/* Sidebar brand - Chemist Warehouse + IQVIA */
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.sidebar-logo {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebar-logo svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sidebar-product {
+  font-weight: 600;
+  font-size: 0.9375rem;
+  color: var(--iqvia-white);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  line-height: 1.2;
+}
+
+.sidebar-product .brand-name {
+  font-size: 0.9rem;
+}
+[data-theme="iqvia"] .sidebar-product .brand-name { color: white; }
+[data-theme="chemistwarehouse"] .sidebar-product .brand-name { color: var(--cw-yellow); }
+
+.sidebar-product .si-label {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 500;
+}
+
+/* Sidebar nav sections */
+.sidebar-nav {
+  flex: 1;
+  padding: 0.75rem 0;
+  overflow-y: auto;
+}
+
+.nav-section {
+  margin-bottom: 1rem;
+}
+
+.nav-section-label {
+  display: block;
+  padding: 0 1.25rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.nav-items {
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 1.25rem;
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  font-size: 0.875rem;
+  transition: background 0.15s, color 0.15s;
+}
+
+.nav-item svg {
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--iqvia-white);
+}
+
+.nav-item.active {
+  background: var(--theme-nav-active-bg, rgba(0, 133, 124, 0.35));
+  color: var(--iqvia-white);
+  border-left: 3px solid var(--theme-sidebar-accent, var(--iqvia-primary-teal));
+  padding-left: calc(1.25rem - 3px);
+}
+
+.nav-item.active svg {
+  opacity: 1;
+}
+
+.nav-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sidebar footer */
+.sidebar-footer {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  margin-top: auto;
+}
+
+.sidebar-insight {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.insight-icon {
+  width: 40px;
+  height: 40px;
+  background: var(--theme-insight-icon, rgba(0, 133, 124, 0.4));
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.insight-text {
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  background: var(--iqvia-grey-500);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.user-name {
+  flex: 1;
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.nav-icon-only {
+  padding: 0.5rem !important;
+}
+
+.nav-icon-only .nav-label {
+  display: none;
+}
+
+/* Theme selector - sidebar footer */
+.sidebar-theme {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.sidebar-theme-label {
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+}
+.sidebar-theme-select {
+  flex: 1;
+  font-size: 0.8125rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.2);
+  color: white;
+  min-width: 0;
+}
+.sidebar-theme-select option {
+  background: var(--iqvia-grey-800);
+  color: white;
+}
+
+.app-header {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-width);
+  right: 0;
+  height: var(--header-height);
+  background: var(--iqvia-white);
+  border-bottom: 1px solid var(--iqvia-grey-200);
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 1rem;
+  padding: 0 1.5rem;
+  z-index: 90;
+}
+
+.app-header.sidebar-collapsed {
+  left: 0;
+}
+
+.app-filters {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.app-filters select {
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--iqvia-grey-300);
+  border-radius: 0.375rem;
+  font-size: 0.875rem;
+  background: var(--iqvia-white);
+  color: var(--iqvia-grey-800);
+}
+
+.app-filters select:focus {
+  outline: none;
+  border-color: var(--iqvia-primary-teal);
+}
+
+.app-main {
+  margin-left: var(--sidebar-width);
+  margin-top: var(--header-height);
+  padding: 1.5rem;
+  min-height: calc(100vh - var(--header-height));
+}
+
+.app-main.sidebar-collapsed {
+  margin-left: 0;
+}
+
+/* Cards */
+.card {
+  background: var(--iqvia-white);
+  border-radius: 0.5rem;
+  border: 1px solid var(--iqvia-grey-200);
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.card-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--iqvia-grey-700);
+  margin-bottom: 0.75rem;
+}
+
+/* KPI cards */
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.kpi-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--iqvia-grey-900);
+}
+
+.kpi-value.positive {
+  color: var(--iqvia-positive);
+}
+
+.kpi-value.negative {
+  color: var(--iqvia-negative);
+}
+
+.kpi-label {
+  font-size: 0.75rem;
+  color: var(--iqvia-grey-500);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.kpi-trend,
+.kpi-benchmark {
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  display: block;
+}
+.kpi-benchmark.positive { color: var(--iqvia-positive); }
+.kpi-benchmark.negative { color: var(--iqvia-negative); }
+.kpi-benchmark.neutral { color: var(--iqvia-grey-500); }
+
+/* Module cards on dashboard */
+.module-card {
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.module-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border-color: rgba(0, 133, 124, 0.5);
+}
+
+/* CSS chart fallback (no external library) */
+.chart-subtitle { font-size: 0.8rem; color: var(--iqvia-grey-600); margin: -0.25rem 0 0.75rem 0; line-height: 1.4; }
+
+.chart-bars { padding: 0.5rem 0; }
+.chart-horizontal .chart-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+.chart-horizontal .chart-label {
+  flex: 0 0 140px;
+  font-size: 0.75rem;
+  color: var(--iqvia-grey-600);
+}
+.chart-horizontal .chart-bar-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.chart-horizontal .chart-bar {
+  height: 24px;
+  min-width: 4px;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+.chart-horizontal .chart-value {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--iqvia-grey-700);
+  min-width: 3rem;
+}
+.chart-vertical {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 0.5rem;
+  height: 260px;
+  padding-top: 1rem;
+}
+.chart-vertical .chart-col {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 80px;
+}
+.chart-vertical .chart-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 100%;
+  min-height: 0;
+}
+.chart-vertical .chart-bar {
+  width: 100%;
+  min-height: 4px;
+  border-radius: 4px 4px 0 0;
+  transition: height 0.3s ease;
+}
+.chart-vertical .chart-label {
+  font-size: 0.7rem;
+  color: var(--iqvia-grey-600);
+  margin-top: 0.5rem;
+  text-align: center;
+  line-height: 1.2;
+}
+.chart-vertical .chart-value {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--iqvia-grey-700);
+  margin-top: 0.25rem;
+}
+
+.chart-grouped .chart-grouped-wrap { flex: 1; display: flex; gap: 4px; align-items: center; }
+.chart-grouped .chart-grouped-wrap .chart-bar { min-width: 4px; height: 20px; border-radius: 4px; }
+.chart-stacked .chart-stack { display: flex; min-width: 0; height: 24px; border-radius: 4px; overflow: hidden; }
+.chart-stacked .chart-stack .chart-bar { min-width: 2px; border-radius: 0; }
+.chart-stacked .chart-stack .chart-bar:first-child { border-radius: 4px 0 0 4px; }
+.chart-stacked .chart-stack .chart-bar:last-child { border-radius: 0 4px 4px 0; }
+.chart-legend { display: flex; gap: 1rem; margin-top: 0.75rem; font-size: 0.75rem; color: var(--iqvia-grey-600); }
+.chart-legend .legend-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 0.25rem; vertical-align: middle; }
+
+.heatmap-table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+.heatmap-table th, .heatmap-table td { padding: 0.35rem 0.5rem; text-align: center; border: 1px solid var(--iqvia-grey-200); }
+.chart-heatmap { overflow-x: auto; }
+
+.chart-line { padding: 0.5rem 0; }
+.chart-line-svg { width: 100%; height: 220px; }
+.chart-line-labels { display: flex; justify-content: space-between; font-size: 0.65rem; color: var(--iqvia-grey-500); margin-top: 0.25rem; }
+.chart-line-legend { display: flex; gap: 1rem; margin-top: 0.5rem; font-size: 0.75rem; }
+
+.chart-donut { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1rem 0; }
+.donut-wrap { position: relative; width: 180px; height: 180px; flex-shrink: 0; }
+.donut-ring { width: 180px; height: 180px; border-radius: 50%; }
+.donut-center { width: 100px; height: 100px; background: white; border-radius: 50%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; box-shadow: 0 0 0 2px white; }
+.donut-legend { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.8rem; }
+.donut-legend span { display: flex; align-items: center; gap: 0.5rem; }
+.donut-legend i { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+
+.chart-treemap { display: flex; flex-wrap: wrap; gap: 2px; padding: 0.5rem 0; }
+.treemap-cell { padding: 0.5rem; font-size: 0.75rem; color: white; text-align: center; min-height: 40px; display: flex; align-items: center; justify-content: center; }
+
+.chart-sparkline { display: flex; align-items: flex-end; gap: 2px; height: 36px; }
+.spark-bar { flex: 1; min-width: 3px; border-radius: 2px 2px 0 0; }
+
+/* Filter hint next to filters */
+.filter-hint {
+  font-size: 0.75rem;
+  color: var(--iqvia-grey-500);
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .filter-hint { display: none; }
+}
+
+/* Key Insights card */
+.insight-card {
+  padding: 1rem 1.25rem;
+  background: var(--iqvia-white);
+  border: 1px solid var(--iqvia-grey-200);
+  border-radius: 0.5rem;
+  margin-bottom: 1rem;
+  border-left: 4px solid var(--iqvia-primary-teal);
+}
+.insight-card h4 {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--iqvia-primary-teal);
+  margin-bottom: 0.5rem;
+}
+.insight-card p {
+  font-size: 0.875rem;
+  color: var(--iqvia-grey-700);
+  margin: 0;
+  line-height: 1.5;
+}
+.cohort-badge {
+  display: inline-block;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--iqvia-grey-200);
+  color: var(--iqvia-grey-700);
+  border-radius: 0.25rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Menu toggle - visible on smaller screens to show/hide sidebar */
+.menu-toggle {
+  display: none;
+  background: var(--iqvia-primary-dark);
+  color: var(--iqvia-white);
+  border: none;
+  padding: 0.5rem;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  margin-right: 0.5rem;
+}
+
+@media (max-width: 900px) {
+  .menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .app-sidebar {
+    transform: translateX(-100%);
+    box-shadow: 4px 0 12px rgba(0, 0, 0, 0.15);
+  }
+  
+  .app-sidebar.open {
+    transform: translateX(0);
+  }
+  
+  .app-header {
+    left: 0;
+  }
+  
+  .app-main {
+    margin-left: 0;
+    padding: 1rem;
+  }
+  
+  .app-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Ensure sidebar is visible on desktop - override any conflicting styles */
+@media (min-width: 901px) {
+  .app-sidebar {
+    transform: none !important;
+  }
+}

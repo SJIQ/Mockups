@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Cross Shop - IQVIA Shopper Intelligence</title>
+  <script>document.documentElement.setAttribute('data-theme', (localStorage.getItem('shopper-intel-theme') || 'iqvia'));</script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="nav-sidebar-placeholder"></div>
+  <div id="nav-header-placeholder"></div>
+  <main class="app-main">
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-gray-900">Customer Cross Shop</h1>
+      <p class="text-gray-600 mt-1">See which brands and categories shoppers buy together. Unlock recruitment and portfolio expansion by targeting the right overlap.</p>
+    </div>
+
+    <div class="insight-card">
+      <h4>Key insights</h4>
+      <p id="narrative-text">Loading...</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+      <div class="card kpi-card">
+        <span class="kpi-label">Cross-Shop Rate</span>
+        <span class="kpi-value" id="kpi-crossshop">34.2%</span>
+        <span class="kpi-benchmark positive">+2.8% vs PY</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Exclusive Buyers</span>
+        <span class="kpi-value" id="kpi-exclusive">42%</span>
+        <span class="kpi-benchmark negative">-2.1% vs PY</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Shared Buyers</span>
+        <span class="kpi-value" id="kpi-shared">58%</span>
+        <span class="kpi-benchmark positive">+2.1% vs PY</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="card">
+        <h2 class="card-title">Brand-to-Brand Cross-Shopping Affinity (%)</h2>
+        <div id="chart-heatmap" style="min-height: 320px;"></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Top Cross-Shopped Brands (Blackmores buyers)</h2>
+        <div id="chart-bars" style="min-height: 320px;"></div>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="card">
+        <h2 class="card-title">Cross-Shop Rate by Cohort</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="text-left py-2 px-3 font-semibold text-gray-700">Cohort</th>
+                <th class="text-right py-2 px-3 font-semibold text-gray-700">Cross-Shop %</th>
+                <th class="text-right py-2 px-3 font-semibold text-gray-700">Exclusive %</th>
+              </tr>
+            </thead>
+            <tbody id="crossshop-cohort-table"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Category Overlap (Vitamins ↔ Pain Relief)</h2>
+        <div id="chart-category-overlap" style="min-height: 220px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/chart-fallback.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    function renderCrossShop() {
+      var filters = typeof getFilters === 'function' ? getFilters() : {};
+      var d = typeof getFilteredData === 'function' ? getFilteredData('crossShop', filters) : (typeof MOCK_DATA !== 'undefined' ? MOCK_DATA.crossShop : null);
+      if (!d) return;
+      document.getElementById('kpi-crossshop').textContent = d.kpis.crossShopRate + '%';
+      document.getElementById('kpi-exclusive').textContent = d.kpis.exclusiveBuyers + '%';
+      document.getElementById('kpi-shared').textContent = d.kpis.sharedBuyers + '%';
+      var el = document.getElementById('narrative-text');
+      if (el) el.textContent = d.narrative;
+      renderChartFallback.heatmap('chart-heatmap', { data: d.heatmap, rowKey: 'y', colKey: 'x', valKey: 'z' }, {
+        ranges: [{ from: 0, to: 10, color: '#E0F2F1' }, { from: 11, to: 20, color: '#80CBC4' }, { from: 21, to: 35, color: '#00857C' }],
+        subtitle: 'Cross-shopping affinity between brands (row to column).'
+      });
+      renderChartFallback.bar('chart-bars', {
+        labels: d.topCrossShop.map(function (t) { return t.brand; }),
+        values: d.topCrossShop.map(function (t) { return t.pct; })
+      }, { horizontal: true, colors: ['#00857C'], subtitle: 'Percentage of Blackmores buyers who also buy each brand.' });
+      if (d.byCohort) {
+        var t = document.getElementById('crossshop-cohort-table');
+        if (t) t.innerHTML = d.byCohort.map(function (r) {
+          return '<tr class="border-b border-gray-100 hover:bg-gray-50"><td class="py-2 px-3">' + r.cohort + '</td><td class="py-2 px-3 text-right">' + r.crossShopRate + '%</td><td class="py-2 px-3 text-right">' + r.exclusiveBuyers + '%</td></tr>';
+        }).join('');
+      }
+      var catOverlap = d.categoryOverlap || [{ cat: 'Vitamins→Pain Relief', pct: 24 }, { cat: 'Pain Relief→Vitamins', pct: 18 }, { cat: 'Skincare→Vitamins', pct: 22 }, { cat: 'Allergy→Cold/Flu', pct: 15 }];
+      if (catOverlap.length && typeof renderChartFallback !== 'undefined' && renderChartFallback.bar) {
+        renderChartFallback.bar('chart-category-overlap', {
+          labels: catOverlap.map(function (x) { return x.cat; }),
+          values: catOverlap.map(function (x) { return x.pct; })
+        }, { horizontal: true, colors: ['#00857C'], subtitle: 'Overlap of shoppers buying both category pairs.' });
+      }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof initNav === 'function') initNav('cross-shop');
+      if (typeof MOCK_DATA === 'undefined') return;
+      renderCrossShop();
+      window.addEventListener('filtersChanged', renderCrossShop);
+    });
+  </script>
+</body>
+</html>

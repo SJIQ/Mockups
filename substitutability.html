@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Substitutability - IQVIA Shopper Intelligence</title>
+  <script>document.documentElement.setAttribute('data-theme', (localStorage.getItem('shopper-intel-theme') || 'iqvia'));</script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="nav-sidebar-placeholder"></div>
+  <div id="nav-header-placeholder"></div>
+  <main class="app-main">
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-gray-900">Product Substitutability</h1>
+      <p class="text-gray-600 mt-1">Measure how substitutable products are. Make confident range and delisting decisions—know which SKUs are at risk and which are protected.</p>
+    </div>
+
+    <div class="insight-card">
+      <h4>Key insights</h4>
+      <p id="narrative-text">Loading...</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+      <div class="card kpi-card">
+        <span class="kpi-label">Substitutability Index</span>
+        <span class="kpi-value" id="kpi-subst">58</span>
+        <span class="kpi-benchmark neutral">Stable vs PY</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Exclusive Product %</span>
+        <span class="kpi-value" id="kpi-exclusive">22%</span>
+        <span class="kpi-benchmark positive">+1.5% vs PY</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Delist Risk Score</span>
+        <span class="kpi-value" id="kpi-delist">34</span>
+        <span class="kpi-benchmark negative">+3 vs PY</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="card">
+        <h2 class="card-title">Product-to-Product Substitution Scores</h2>
+        <div id="chart-heatmap" style="min-height: 320px;"></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Top Substitutes for Panadol 500mg</h2>
+        <div id="chart-bars" style="min-height: 320px;"></div>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="card">
+        <h2 class="card-title">Substitutability by Cohort</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="text-left py-2 px-3 font-semibold text-gray-700">Cohort</th>
+                <th class="text-right py-2 px-3 font-semibold text-gray-700">Index</th>
+                <th class="text-right py-2 px-3 font-semibold text-gray-700">Exclusive %</th>
+              </tr>
+            </thead>
+            <tbody id="subst-cohort-table"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Delist Risk by Product</h2>
+        <div id="chart-delist" style="min-height: 220px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/chart-fallback.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    function renderSubstitutability() {
+      var filters = typeof getFilters === 'function' ? getFilters() : {};
+      var d = typeof getFilteredData === 'function' ? getFilteredData('substitutability', filters) : (typeof MOCK_DATA !== 'undefined' ? MOCK_DATA.substitutability : null);
+      if (!d) return;
+      document.getElementById('kpi-subst').textContent = d.kpis.substitutabilityIndex;
+      document.getElementById('kpi-exclusive').textContent = d.kpis.exclusiveProduct + '%';
+      document.getElementById('kpi-delist').textContent = d.kpis.delistRisk;
+      var el = document.getElementById('narrative-text');
+      if (el) el.textContent = d.narrative;
+      renderChartFallback.heatmap('chart-heatmap', { data: d.heatmap, rowKey: 'y', colKey: 'x', valKey: 'z' }, {
+        ranges: [{ from: 0, to: 30, color: '#D1FAE5' }, { from: 31, to: 60, color: '#FEF3C7' }, { from: 61, to: 100, color: '#FEE2E2' }],
+        subtitle: 'Substitution score between product pairs.'
+      });
+      renderChartFallback.bar('chart-bars', {
+        labels: d.topSubstitutes.map(function (t) { return t.product; }),
+        values: d.topSubstitutes.map(function (t) { return t.score; })
+      }, { horizontal: true, colors: ['#00857C'], subtitle: 'Top substitute products for Panadol 500mg.' });
+      var sct = document.getElementById('subst-cohort-table');
+      if (sct && d.byCohort) {
+        sct.innerHTML = d.byCohort.map(function (r) {
+          return '<tr class="border-b border-gray-100 hover:bg-gray-50"><td class="py-2 px-3">' + r.cohort + '</td><td class="py-2 px-3 text-right">' + r.substitutability + '</td><td class="py-2 px-3 text-right">' + r.exclusiveProduct + '%</td></tr>';
+        }).join('');
+      }
+      if (typeof renderChartFallback !== 'undefined' && renderChartFallback.bar && d.delistRisk) {
+        renderChartFallback.bar('chart-delist', {
+          labels: d.delistRisk.map(function (x) { return x.product; }),
+          values: d.delistRisk.map(function (x) { return x.risk; })
+        }, { horizontal: true, colors: ['#00857C'], subtitle: 'Delist risk score by product.' });
+      }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof initNav === 'function') initNav('substitutability');
+      if (typeof MOCK_DATA === 'undefined') return;
+      renderSubstitutability();
+      window.addEventListener('filtersChanged', renderSubstitutability);
+    });
+  </script>
+</body>
+</html>

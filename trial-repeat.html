@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trial & Repeat - IQVIA Shopper Intelligence</title>
+  <script>document.documentElement.setAttribute('data-theme', (localStorage.getItem('shopper-intel-theme') || 'iqvia'));</script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="nav-sidebar-placeholder"></div>
+  <div id="nav-header-placeholder"></div>
+  <main class="app-main">
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-gray-900">Trial & Repeat</h1>
+      <p class="text-gray-600 mt-1">Track the journey from first purchase to loyal buyer. Measure whether new products and promotions drive lasting behaviour change.</p>
+    </div>
+
+    <div class="insight-card">
+      <h4>Key insights</h4>
+      <p id="narrative-text">Loading...</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 mb-8">
+      <div class="card kpi-card">
+        <span class="kpi-label">Trial Rate</span>
+        <span class="kpi-value" id="kpi-trial">42%</span>
+        <span class="kpi-benchmark positive">+3.2% vs PY</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Repeat Rate</span>
+        <span class="kpi-value" id="kpi-repeat">28.5%</span>
+        <span class="kpi-benchmark positive">+5.6% vs PY</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Time to Repeat (days)</span>
+        <span class="kpi-value" id="kpi-timetorepeat">18</span>
+        <span class="kpi-benchmark positive">-2 days vs PY</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Retention 3m</span>
+        <span class="kpi-value" id="kpi-ret3">65%</span>
+        <span class="kpi-benchmark positive">+4.1% vs PY</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Retention 6m</span>
+        <span class="kpi-value" id="kpi-ret6">48%</span>
+        <span class="kpi-benchmark positive">+2.8% vs PY</span>
+      </div>
+      <div class="card kpi-card">
+        <span class="kpi-label">Retention 12m</span>
+        <span class="kpi-value" id="kpi-ret12">32%</span>
+        <span class="kpi-benchmark neutral">Stable vs PY</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="card">
+        <h2 class="card-title">Awareness to Loyal Funnel</h2>
+        <div id="chart-funnel" style="min-height: 320px;"></div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Repeat Rate Over Time (Monthly Cohorts)</h2>
+        <div id="chart-line" style="min-height: 320px;"></div>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div class="card">
+        <h2 class="card-title">Trial & Repeat by Cohort</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="text-left py-2 px-3 font-semibold text-gray-700">Cohort</th>
+                <th class="text-right py-2 px-3 font-semibold text-gray-700">Trial %</th>
+                <th class="text-right py-2 px-3 font-semibold text-gray-700">Repeat %</th>
+              </tr>
+            </thead>
+            <tbody id="trial-cohort-table"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="card-title">Retention Curve (3m, 6m, 12m)</h2>
+        <div id="chart-retention" style="min-height: 220px;"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/chart-fallback.js"></script>
+  <script src="js/nav.js"></script>
+  <script>
+    function renderTrialRepeat() {
+      var filters = typeof getFilters === 'function' ? getFilters() : {};
+      var d = typeof getFilteredData === 'function' ? getFilteredData('trialRepeat', filters) : (typeof MOCK_DATA !== 'undefined' ? MOCK_DATA.trialRepeat : null);
+      if (!d) return;
+      document.getElementById('kpi-trial').textContent = d.kpis.trialRate + '%';
+      document.getElementById('kpi-repeat').textContent = d.kpis.repeatRate + '%';
+      document.getElementById('kpi-timetorepeat').textContent = d.kpis.timeToRepeat;
+      document.getElementById('kpi-ret3').textContent = d.kpis.retention3m + '%';
+      document.getElementById('kpi-ret6').textContent = d.kpis.retention6m + '%';
+      document.getElementById('kpi-ret12').textContent = d.kpis.retention12m + '%';
+      var el = document.getElementById('narrative-text');
+      if (el) el.textContent = d.narrative;
+      renderChartFallback.funnel('chart-funnel', {
+        labels: d.funnel.map(function (f) { return f.stage; }),
+        values: d.funnel.map(function (f) { return f.value; })
+      }, { colors: ['#00857C'], subtitle: 'Conversion from awareness to loyal shoppers across funnel stages.' });
+      renderChartFallback.line('chart-line', {
+        labels: d.repeatRateOverTime.map(function (r) { return r.x; }),
+        series: [{ name: 'Repeat Rate %', values: d.repeatRateOverTime.map(function (r) { return r.y; }) }]
+      }, { colors: ['#00857C'], subtitle: 'Monthly repeat rate for each cohort over time.' });
+      var tct = document.getElementById('trial-cohort-table');
+      if (tct && d.byCohort) {
+        tct.innerHTML = d.byCohort.map(function (r) {
+          return '<tr class="border-b border-gray-100 hover:bg-gray-50"><td class="py-2 px-3">' + r.cohort + '</td><td class="py-2 px-3 text-right">' + r.trialRate + '%</td><td class="py-2 px-3 text-right">' + r.repeatRate + '%</td></tr>';
+        }).join('');
+      }
+      if (typeof renderChartFallback !== 'undefined' && renderChartFallback.bar) {
+        renderChartFallback.bar('chart-retention', {
+          labels: ['3 months', '6 months', '12 months'],
+          values: [d.kpis.retention3m, d.kpis.retention6m, d.kpis.retention12m]
+        }, { horizontal: false, colors: ['#00857C'], subtitle: 'Retention rate by time period (3m, 6m, 12m).' });
+      }
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      if (typeof initNav === 'function') initNav('trial-repeat');
+      if (typeof MOCK_DATA === 'undefined') return;
+      renderTrialRepeat();
+      window.addEventListener('filtersChanged', renderTrialRepeat);
+    });
+  </script>
+</body>
+</html>
