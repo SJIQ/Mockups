@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Segment Builder - IQVIA Shopper Intelligence</title>
+  <script>document.documentElement.setAttribute('data-theme', (localStorage.getItem('shopper-intel-theme') || 'iqvia'));</script>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="nav-sidebar-placeholder"></div>
+  <div id="nav-header-placeholder"></div>
+  <main class="app-main">
+    <div class="mb-6">
+      <h1 class="text-2xl font-bold text-gray-900">Segment Builder</h1>
+      <p class="text-gray-600 mt-1">Create custom shopper segments from demographics and transaction characteristics. Segments can overlap.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+      <div class="lg:col-span-2 card">
+        <h2 class="card-title">Build a segment</h2>
+        <p class="text-sm text-gray-500 mb-4">Add conditions with AND logic. Example: males, 35–44, who bought Panadol when on sale in last 3 months.</p>
+
+        <div id="segment-builder">
+          <div class="segment-rules" id="segment-rules"></div>
+          <div class="flex gap-2 mt-3">
+            <button type="button" id="btn-add-rule" class="btn-secondary btn-sm">+ Add condition</button>
+            <button type="button" id="btn-clear" class="btn-secondary btn-sm">Clear all</button>
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center gap-4">
+            <div>
+              <label for="segment-name" class="block text-sm font-medium text-gray-700 mb-1">Segment name</label>
+              <input type="text" id="segment-name" class="input-text" placeholder="e.g. Panadol sale buyers 35–44" maxlength="80">
+            </div>
+            <div class="flex items-end gap-2">
+              <button type="button" id="btn-save-segment" class="btn-primary">Save segment</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Preview</h2>
+        <div id="segment-preview" class="segment-preview">
+          <p class="text-sm text-gray-500">Add conditions to see estimated size.</p>
+          <div id="preview-estimate" class="mt-3 text-sm font-medium text-gray-700 hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">Saved segments</h2>
+      <p class="text-sm text-gray-500 mb-4">Segments can overlap—a shopper may belong to multiple segments.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-gray-200">
+              <th class="text-left py-3 px-4 font-semibold text-gray-700">Segment</th>
+              <th class="text-left py-3 px-4 font-semibold text-gray-700">Definition</th>
+              <th class="text-right py-3 px-4 font-semibold text-gray-700">Est. shoppers</th>
+              <th class="text-right py-3 px-4 font-semibold text-gray-700">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="saved-segments-table"></tbody>
+        </table>
+      </div>
+      <div id="saved-segments-empty" class="py-8 text-center text-gray-500 text-sm hidden">No segments saved yet. Build and save a segment above.</div>
+    </div>
+
+    <div class="card mt-6" id="overlap-card">
+      <h2 class="card-title">Segment overlap</h2>
+      <p class="text-sm text-gray-500 mb-4">Shoppers in multiple segments.</p>
+      <div id="overlap-matrix" class="overflow-x-auto text-sm">
+        <p class="text-gray-500">Save 2+ segments to see overlap.</p>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/chart-fallback.js"></script>
+  <script src="js/nav.js"></script>
+  <script src="js/segment-builder.js"></script>
+</body>
+</html>
