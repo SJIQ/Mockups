@@ -32,7 +32,7 @@
   
   /* Layout */
   --sidebar-width: 260px;
-  --header-height: 56px;
+  --header-height: 100px;
 }
 
 /* Theme: IQVIA (default) */
@@ -285,18 +285,60 @@ body {
   left: var(--sidebar-width);
   right: 0;
   height: var(--header-height);
-  background: var(--iqvia-white);
-  border-bottom: 1px solid var(--iqvia-grey-200);
+  display: flex;
+  flex-direction: column;
+  z-index: 90;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.app-header.sidebar-collapsed {
+  left: 0;
+}
+
+/* Application title banner - theme-aware, frames the app */
+.app-title-banner {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 0 1.5rem;
+  flex-shrink: 0;
+}
+
+[data-theme="iqvia"] .app-title-banner {
+  background: linear-gradient(135deg, var(--iqvia-primary-dark) 0%, #004a6b 100%);
+  color: white;
+  border-bottom: 3px solid var(--iqvia-primary-teal);
+  box-shadow: 0 2px 4px rgba(0, 59, 92, 0.15);
+}
+
+[data-theme="chemistwarehouse"] .app-title-banner {
+  background: linear-gradient(135deg, var(--cw-red) 0%, #b80014 100%);
+  color: var(--cw-yellow);
+  border-bottom: 3px solid var(--cw-yellow);
+  box-shadow: 0 2px 4px rgba(227, 0, 25, 0.2);
+}
+
+.app-title-banner-text {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  line-height: 1.3;
+}
+
+[data-theme="iqvia"] .app-title-banner-text {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.app-header-row {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: flex-start;
   gap: 1rem;
   padding: 0 1.5rem;
-  z-index: 90;
-}
-
-.app-header.sidebar-collapsed {
-  left: 0;
+  background: var(--iqvia-white);
+  border-bottom: 1px solid var(--iqvia-grey-200);
 }
 
 .app-filters {

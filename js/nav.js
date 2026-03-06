@@ -161,12 +161,17 @@
         cohortOptions += '<option value="' + c.id + '">' + c.label + '</option>';
       });
     }
+    var bannerTitle = theme === 'chemistwarehouse' ? 'Chemist Warehouse Shopper Intelligence' : 'IQVIA Shopper Intelligence';
     return `
       <header class="app-header" id="app-header">
-        <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">
-          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-        </button>
-        <div class="app-filters">
+        <div class="app-title-banner" role="banner">
+          <h1 class="app-title-banner-text">${bannerTitle}</h1>
+        </div>
+        <div class="app-header-row">
+          <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+          </button>
+          <div class="app-filters">
           <select id="filter-cohort" aria-label="Cohort / Segment" title="Filter by demographics or purchasing behaviour">
             ${cohortOptions}
           </select>
@@ -183,6 +188,7 @@
             ${stateOptions}
           </select>
           <span class="filter-hint" title="Filters apply across all modules">Filter by cohort, period, category & geography (metro/regional × state)</span>
+          </div>
         </div>
       </header>
     `;

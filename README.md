@@ -2,6 +2,18 @@
 
 A static HTML prototype for pharmacy-level shopper longitudinal insights, similar to Quantium Q-Checkout and Dunnhumby. Built for the Australian health & beauty retail pharmacy sector.
 
+## Run from GitHub
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/SJIQ/Mockups.git
+   cd Mockups
+   ```
+
+2. **Start a local server** (see Quick Start below).
+
+3. **Open** http://localhost:8080 in your browser.
+
 ## Quick Start
 
 **Important:** Charts require a local web server. Opening `index.html` directly (file://) may show empty chart areas due to browser security restrictions.
